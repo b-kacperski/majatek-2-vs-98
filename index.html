@@ -123,9 +123,9 @@ details li{margin:4px 0}
       <div class="kpi r"><b id="k2"></b><span id="k2s"></span></div>
     </div>
     <div class="seg" id="seg">
-      <button data-m="mix" class="on">Bogaci vs biedni</button>
-      <button data-m="rich">Gdzie są 2%</button>
-      <button data-m="poor">Gdzie są 98%</button>
+      <button data-m="mix" class="on">Bogaci/reszta</button>
+      <button data-m="rich">Gdzie jest 2% bogatych</button>
+      <button data-m="poor">Gdzie jest 98% reszty</button>
     </div>
     <div class="legend" id="legend"></div>
     <div class="panel" id="panel"></div>
@@ -155,8 +155,9 @@ details li{margin:4px 0}
     <ul>
     <li><b>Dane:</b> World Inequality Database, paczka z 18.12.2026, rok 2025 (szacunek WID). Majątek netto = nieruchomości, firmy, akcje, oszczędności minus długi. Majątek pary dzielony po równo. Przeliczenie na USD po kursie rynkowym 2025.</li>
     <li><b>Metoda:</b> każdy kraj podzielony na 127 grup dorosłych (percentyle, przy najbogatszych coraz drobniejsze). W grupie rozkład między progiem dolnym i górnym, w najwyższej rozkład Pareto. Wszystkie grupy świata w jednym rankingu, odcięte górne 2%.</li>
-    <li><b>Ludność:</b> WID liczy majątek tylko dorosłych (20+). Dlatego podział na bogatych i biednych dotyczy dorosłych. Dzieci i młodzież pokazuję osobno.</li>
-    <li><b>Kolor „Bogaci vs biedni”:</b> jaki odsetek dorosłych w kraju jest w światowych 2%. Szary = średnia świata (2%), niebieski powyżej, czerwony poniżej.</li>
+    <li><b>Ludność:</b> WID liczy majątek tylko dorosłych (20+). Dlatego podział na bogatych i resztę dotyczy dorosłych. Dzieci i młodzież pokazuję osobno.</li>
+    <li><b>Dlaczego „reszta”, a nie „biedni”:</b> do 98% należy każdy z majątkiem poniżej progu 2%, także 646 mln dorosłych z majątkiem ponad 100 tys. USD. Mediana majątku na świecie to ok. 11 tys. USD. Bieda w ekonomii to zbyt niski dochód, a tu mierzony jest majątek.</li>
+    <li><b>Kolor „Bogaci/reszta”:</b> jaki odsetek dorosłych w kraju jest w światowych 2%. Szary = średnia świata (2%), niebieski powyżej, czerwony poniżej.</li>
     <li><b>Uproszczenia:</b> dla wielu biednych krajów WID modeluje dane z niewielu źródeł. Kurs rynkowy zaniża majątek krajów z tanim życiem. Szare kraje: brak danych (np. Sahara Zachodnia, Falklandy).</li>
     <li><b>Mapa:</b> granice krajów Natural Earth 1:50m (pakiet world-atlas).</li>
     </ul></details>
@@ -306,6 +307,7 @@ function showTip(f,x,y){const d=f.d;
   tip.innerHTML='<div class="t">'+(d?d.pl:f.properties.name)+'</div>'+(d?
     'Ludność: <b>'+ppl(d.pt)+'</b><br>'+
     'Bogaci (światowe 2%): <b class="bl">'+ppl(d.ra)+'</b> ('+pct(d.frac)+' dorosłych)<br>'+
+    'Reszta (światowe 98%): <b class="rd">'+ppl(d.pa)+'</b> ('+pct(1-d.frac)+' dorosłych)<br>'+
     'Udział w majątku 2%: <b class="bl">'+pct(d.rw/T.rich_wealth)+'</b><br>'+
     'Udział w ludziach z 98%: <b class="rd">'+pct(d.pa/T.pa)+'</b>'+
     '<div class="s">'+(TOUCH?(f===sel?'Stuknij jeszcze raz, aby odznaczyć':'Szczegóły w panelu poniżej'):(f===sel?'Kliknij jeszcze raz, aby odznaczyć':'Kliknij po szczegóły'))+'</div>':'Brak danych');
@@ -338,10 +340,10 @@ function select(f,fly){
    '<div class="popbar"><span style="width:'+w(d.ra)+';background:var(--blue)"></span><span style="width:'+w(d.pa)+';background:var(--red)"></span><span style="width:'+w(d.kids)+';background:#59606b"></span></div>'+
    '<div class="pop">'+
      '<span class="dot" style="background:var(--blue)"></span><span>Bogaci: dorośli w światowych 2%</span><span class="v">'+ppl(d.ra)+' · '+pct(d.frac)+'</span>'+
-     '<span class="dot" style="background:var(--red)"></span><span>Pozostali dorośli (światowe 98%)</span><span class="v">'+ppl(d.pa)+' · '+pct(1-d.frac)+'</span>'+
-     '<span class="dot" style="background:#59606b"></span><span>Dzieci i młodzież do 19 lat</span><span class="v">'+ppl(d.kids)+'</span>'+
+     '<span class="dot" style="background:var(--red)"></span><span>Reszta: dorośli w światowych 98%</span><span class="v">'+ppl(d.pa)+' · '+pct(1-d.frac)+'</span>'+
+     '<span class="dot" style="background:#59606b"></span><span>Dzieci i młodzież do 19 lat <span style="color:var(--mut);font-size:11px">(niewliczani)</span></span><span class="v">'+ppl(d.kids)+'</span>'+
    '</div>'+
-   '<div class="row" style="font-size:11px">Procenty przy bogatych i pozostałych liczone od dorosłych kraju ('+ppl(d.ad)+').</div>'+
+   '<div class="row" style="font-size:11px">Procenty przy bogatych i reszcie liczone od dorosłych kraju ('+ppl(d.ad)+'). Dzieci i młodzież nie są wliczane do 2% ani 98%, bo WID liczy majątek tylko dorosłych.</div>'+
    '<div class="g2"><div class="box b"><div class="lab">Udział w 2% najbogatszych świata</div><b>'+pct(d.rw/T.rich_wealth)+'</b> ich majątku<br><b>'+pct(d.ra/T.rich_adults)+'</b> tych osób<div class="cnt">'+ppl(d.ra)+' z '+ppl(T.rich_adults)+' osób</div></div>'+
    '<div class="box r"><div class="lab">Udział w 98% reszty świata</div><div class="cnt" style="margin:0 0 2px">'+ppl(d.pa)+' z '+ppl(T.pa)+' osób</div><b>'+pct(d.pw/T.pw)+'</b> ich majątku<br><b>'+pct(d.pa/T.pa)+'</b> tych osób</div></div>'+
    '<div class="plain">Na każde <b>100</b> dorosłych w tym kraju <b>'+num(d.frac*100)+'</b> należy do najbogatszych 2% świata (średnia świata: 2).</div>'+
