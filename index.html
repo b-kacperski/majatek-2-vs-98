@@ -29,7 +29,13 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 
 /* Układ: lewa kolumna 70% (glob), prawa 30% (informacje) */
-.app{display:grid;grid-template-columns:7fr 3fr;height:100vh}
+.page{display:flex;flex-direction:column;height:100vh}
+.top{flex:none;display:grid;grid-template-columns:1.1fr 1fr 1.2fr 1fr 1.7fr;gap:10px;align-items:stretch;padding:10px 14px;border-bottom:1px solid var(--bd)}
+.top h1{margin:0}
+.top .world,.top .kpi{margin:0}
+.top .legend{margin:6px 0 0}
+.cnt{font-size:12px;opacity:.85;margin-top:2px}
+.app{display:grid;grid-template-columns:7fr 3fr;flex:1;min-height:0}
 .stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0}
 .side{overflow-y:auto;border-left:1px solid var(--bd);padding:16px 16px 30px;min-width:340px}
 
@@ -94,6 +100,9 @@ details li{margin:4px 0}
 
 /* Wąski ekran (telefon): glob na górze, informacje pod nim */
 @media (max-width:900px){
+  .page{display:block;height:auto}
+  .top{grid-template-columns:1fr 1fr;gap:8px}
+  .top .tt,.top .world,.top .ctl{grid-column:1 / -1}
   .app{display:block;height:auto}
   .stage{height:calc(min(100vw,70vh) + 50px)}
   .side{border-left:0;min-width:0;padding-top:4px}
@@ -101,6 +110,22 @@ details li{margin:4px 0}
 </style></head><body>
 
 <!-- ---------- 2. SZKIELET STRONY ---------- -->
+<div class="page">
+<!-- GÓRNY PASEK: tytuł, ludność, główne liczby, przełącznik widoku, legenda -->
+<header class="top">
+  <div class="tt"><h1>2% najbogatszych i 98% reszty</h1><div class="sub">Majątek netto, 216 krajów, WID.world, rok 2025</div></div>
+  <div class="world">Ludność świata: <b id="wpop"></b><br><span id="wpop2"></span></div>
+  <div class="kpi b"><b id="k1"></b><span id="k1s"></span></div>
+  <div class="kpi r"><b id="k2"></b><span id="k2s"></span></div>
+  <div class="ctl">
+    <div class="seg" id="seg">
+      <button data-m="mix" class="on">Bogaci vs biedni</button>
+      <button data-m="rich">Gdzie są 2%</button>
+      <button data-m="poor">Gdzie są 98%</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+</header>
 <div class="app">
   <!-- LEWA STRONA: glob + dymek -->
   <div class="stage" id="stage">
@@ -111,19 +136,6 @@ details li{margin:4px 0}
 
   <!-- PRAWA STRONA: wszystkie informacje -->
   <div class="side">
-    <h1>2% najbogatszych i 98% reszty</h1>
-    <div class="sub">Majątek netto, 216 krajów, WID.world, rok 2025</div>
-    <div class="world">Ludność świata: <b id="wpop"></b><br><span id="wpop2"></span></div>
-    <div class="kpis">
-      <div class="kpi b"><b id="k1"></b><span id="k1s"></span></div>
-      <div class="kpi r"><b id="k2"></b><span id="k2s"></span></div>
-    </div>
-    <div class="seg" id="seg">
-      <button data-m="mix" class="on">Bogaci vs biedni</button>
-      <button data-m="rich">Gdzie są 2%</button>
-      <button data-m="poor">Gdzie są 98%</button>
-    </div>
-    <div class="legend" id="legend"></div>
     <div class="panel" id="panel"></div>
     <select id="pick"><option value="">Albo wybierz kraj z listy…</option></select>
     <h2>Gdzie jest majątek 2% najbogatszych</h2>
@@ -159,11 +171,13 @@ details li{margin:4px 0}
   </div>
 </div>
 
+</div><!-- .page -->
 <script>
 // ---------- 3. LOGIKA ----------
 // Funkcja start() uruchamia się na samym końcu pliku, gdy biblioteki i dane są już wczytane.
 function start(){
 const $=id=>document.getElementById(id);
+const TOUCH=matchMedia('(hover:none)').matches;   // telefon/tablet
 
 // --- 3a. DANE: sumy dla świata i liczby dla każdego kraju ---
 // D.tot = świat razem, D.c = kraje: [kod, kod mapy, nazwa, dorośli, średni majątek, ilu w 2%, majątek tych z 2%]
@@ -303,7 +317,7 @@ function showTip(f,x,y){const d=f.d;
     'Bogaci (światowe 2%): <b class="bl">'+ppl(d.ra)+'</b> ('+pct(d.frac)+' dorosłych)<br>'+
     'Udział w majątku 2%: <b class="bl">'+pct(d.rw/T.rich_wealth)+'</b><br>'+
     'Udział w ludziach z 98%: <b class="rd">'+pct(d.pa/T.pa)+'</b>'+
-    '<div class="s">'+(f===sel?'Kliknij jeszcze raz, aby odznaczyć':'Kliknij po szczegóły')+'</div>':'Brak danych');
+    '<div class="s">'+(TOUCH?(f===sel?'Stuknij jeszcze raz, aby odznaczyć':'Szczegóły w panelu poniżej'):(f===sel?'Kliknij jeszcze raz, aby odznaczyć':'Kliknij po szczegóły'))+'</div>':'Brak danych');
   tip.style.display='block';
   const sx=cv.offsetLeft+x,sy=cv.offsetTop+y,tw=tip.offsetWidth,th=tip.offsetHeight,W_=stage.clientWidth,H_=stage.clientHeight;
   let L=sx+16,Tp=sy+16;if(L+tw>W_-6)L=sx-tw-16;if(Tp+th>H_-6)Tp=sy-th-16;
@@ -337,8 +351,8 @@ function select(f,fly){
      '<span class="dot" style="background:#59606b"></span><span>Dzieci i młodzież do 19 lat</span><span class="v">'+ppl(d.kids)+'</span>'+
    '</div>'+
    '<div class="row" style="font-size:11px">Procenty przy bogatych i pozostałych liczone od dorosłych kraju ('+ppl(d.ad)+').</div>'+
-   '<div class="g2"><div class="box b"><div class="lab">Udział w 2% najbogatszych świata</div><b>'+pct(d.rw/T.rich_wealth)+'</b> ich majątku<br><b>'+pct(d.ra/T.rich_adults)+'</b> tych osób</div>'+
-   '<div class="box r"><div class="lab">Udział w 98% reszty świata</div><b>'+pct(d.pa/T.pa)+'</b> tych osób<br><b>'+pct(d.pw/T.pw)+'</b> ich majątku</div></div>'+
+   '<div class="g2"><div class="box b"><div class="lab">Udział w 2% najbogatszych świata</div><b>'+pct(d.rw/T.rich_wealth)+'</b> ich majątku<br><b>'+pct(d.ra/T.rich_adults)+'</b> tych osób<div class="cnt">'+ppl(d.ra)+' z '+ppl(T.rich_adults)+' osób</div></div>'+
+   '<div class="box r"><div class="lab">Udział w 98% reszty świata</div><b>'+pct(d.pa/T.pa)+'</b> tych osób<div class="cnt">'+ppl(d.pa)+' z '+ppl(T.pa)+' osób</div><b>'+pct(d.pw/T.pw)+'</b> ich majątku</div></div>'+
    '<div class="plain">Na każde <b>100</b> dorosłych w tym kraju <b>'+num(d.frac*100)+'</b> należy do najbogatszych 2% świata (średnia świata: 2).</div>'+
    '<div class="plain">Z każdych <b>100 $</b> majątku światowych 2% bogaczy <b>'+num(100*d.rw/T.rich_wealth)+' $</b> należy do ludzi z tego kraju.</div>'+
    '<div class="plain">Z każdych <b>100</b> dorosłych w światowych 98% <b>'+num(100*d.pa/T.pa)+'</b> mieszka w tym kraju.</div>';}
