@@ -29,18 +29,12 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 
 /* Układ: lewa kolumna 70% (glob), prawa 30% (informacje) */
-.page{display:flex;flex-direction:column;height:100vh}
-.top{flex:none;display:grid;grid-template-columns:1.1fr 1fr 1.2fr 1fr 1.7fr;gap:10px;align-items:stretch;padding:10px 14px;border-bottom:1px solid var(--bd)}
-.top h1{margin:0}
-.top .world,.top .kpi{margin:0}
-.top .legend{margin:6px 0 0}
-.cnt{font-size:12px;opacity:.85;margin-top:2px}
-.app{display:grid;grid-template-columns:7fr 3fr;flex:1;min-height:0}
-.stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0}
+.app{display:grid;grid-template-columns:7fr 3fr;height:100vh}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;min-width:0}
 .side{overflow-y:auto;border-left:1px solid var(--bd);padding:16px 16px 30px;min-width:340px}
 
 canvas{display:block;touch-action:none;cursor:grab}
-.hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:var(--mut);font-size:12px;pointer-events:none}
+.hint{padding:4px 10px 6px;text-align:center;color:var(--mut);font-size:12px;pointer-events:none}
 
 /* Dymek po najechaniu */
 .tip{position:absolute;display:none;pointer-events:none;background:rgba(22,27,34,.96);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:5}
@@ -94,15 +88,16 @@ h1+.sub+.world{margin-top:12px}
 table{border-collapse:collapse;width:100%;margin:6px 0}
 td,th{border-bottom:1px solid var(--bd);padding:3px 4px;text-align:right}
 td:first-child,th:first-child{text-align:left}
+.cnt{font-size:12px;opacity:.85;margin-top:2px}
+.kpi.b{background:rgba(47,111,228,.14)}.kpi.r{background:rgba(224,59,59,.13)}
+/* wyśrodkowany nagłówek */
+.side h1,.side>.sub,.side>.world{text-align:center}
 details{margin-top:12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:12px;color:#c9d1d9}
 summary{cursor:pointer;font-weight:600;color:var(--fg)}
 details li{margin:4px 0}
 
 /* Wąski ekran (telefon): glob na górze, informacje pod nim */
 @media (max-width:900px){
-  .page{display:block;height:auto}
-  .top{grid-template-columns:1fr 1fr;gap:8px}
-  .top .tt,.top .world,.top .ctl{grid-column:1 / -1}
   .app{display:block;height:auto}
   .stage{height:calc(min(100vw,70vh) + 50px)}
   .side{border-left:0;min-width:0;padding-top:4px}
@@ -110,22 +105,6 @@ details li{margin:4px 0}
 </style></head><body>
 
 <!-- ---------- 2. SZKIELET STRONY ---------- -->
-<div class="page">
-<!-- GÓRNY PASEK: tytuł, ludność, główne liczby, przełącznik widoku, legenda -->
-<header class="top">
-  <div class="tt"><h1>2% najbogatszych i 98% reszty</h1><div class="sub">Majątek netto, 216 krajów, WID.world, rok 2025</div></div>
-  <div class="world">Ludność świata: <b id="wpop"></b><br><span id="wpop2"></span></div>
-  <div class="kpi b"><b id="k1"></b><span id="k1s"></span></div>
-  <div class="kpi r"><b id="k2"></b><span id="k2s"></span></div>
-  <div class="ctl">
-    <div class="seg" id="seg">
-      <button data-m="mix" class="on">Bogaci vs biedni</button>
-      <button data-m="rich">Gdzie są 2%</button>
-      <button data-m="poor">Gdzie są 98%</button>
-    </div>
-    <div class="legend" id="legend"></div>
-  </div>
-</header>
 <div class="app">
   <!-- LEWA STRONA: glob + dymek -->
   <div class="stage" id="stage">
@@ -136,6 +115,19 @@ details li{margin:4px 0}
 
   <!-- PRAWA STRONA: wszystkie informacje -->
   <div class="side">
+    <h1>2% najbogatszych i 98% reszty</h1>
+    <div class="sub">Majątek netto, 216 krajów, WID.world, rok 2025</div>
+    <div class="world">Ludność świata: <b id="wpop"></b><br><span id="wpop2"></span></div>
+    <div class="kpis">
+      <div class="kpi b"><b id="k1"></b><span id="k1s"></span></div>
+      <div class="kpi r"><b id="k2"></b><span id="k2s"></span></div>
+    </div>
+    <div class="seg" id="seg">
+      <button data-m="mix" class="on">Bogaci vs biedni</button>
+      <button data-m="rich">Gdzie są 2%</button>
+      <button data-m="poor">Gdzie są 98%</button>
+    </div>
+    <div class="legend" id="legend"></div>
     <div class="panel" id="panel"></div>
     <select id="pick"><option value="">Albo wybierz kraj z listy…</option></select>
     <h2>Gdzie jest majątek 2% najbogatszych</h2>
@@ -171,7 +163,6 @@ details li{margin:4px 0}
   </div>
 </div>
 
-</div><!-- .page -->
 <script>
 // ---------- 3. LOGIKA ----------
 // Funkcja start() uruchamia się na samym końcu pliku, gdy biblioteki i dane są już wczytane.
@@ -254,7 +245,7 @@ let hiT=0;
 // fast=true: rysuj uproszczoną mapę (w ruchu), po chwili spokoju dokładna
 function draw(fast){
   const G=fast?(f=>f.lo):(f=>f);
-  proj.translate([size/2,size/2]).scale(size/2*0.95*k).rotate(rot);
+  proj.translate([size/2,size/2]).scale(size/2*0.86*k).rotate(rot);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,size,size);
   ctx.beginPath();path(sphere);ctx.fillStyle='#0a1a2b';ctx.fill();                       // ocean
   ctx.beginPath();path(grat);ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=.5;ctx.stroke();  // siatka
@@ -352,7 +343,7 @@ function select(f,fly){
    '</div>'+
    '<div class="row" style="font-size:11px">Procenty przy bogatych i pozostałych liczone od dorosłych kraju ('+ppl(d.ad)+').</div>'+
    '<div class="g2"><div class="box b"><div class="lab">Udział w 2% najbogatszych świata</div><b>'+pct(d.rw/T.rich_wealth)+'</b> ich majątku<br><b>'+pct(d.ra/T.rich_adults)+'</b> tych osób<div class="cnt">'+ppl(d.ra)+' z '+ppl(T.rich_adults)+' osób</div></div>'+
-   '<div class="box r"><div class="lab">Udział w 98% reszty świata</div><b>'+pct(d.pa/T.pa)+'</b> tych osób<div class="cnt">'+ppl(d.pa)+' z '+ppl(T.pa)+' osób</div><b>'+pct(d.pw/T.pw)+'</b> ich majątku</div></div>'+
+   '<div class="box r"><div class="lab">Udział w 98% reszty świata</div><div class="cnt" style="margin:0 0 2px">'+ppl(d.pa)+' z '+ppl(T.pa)+' osób</div><b>'+pct(d.pw/T.pw)+'</b> ich majątku<br><b>'+pct(d.pa/T.pa)+'</b> tych osób</div></div>'+
    '<div class="plain">Na każde <b>100</b> dorosłych w tym kraju <b>'+num(d.frac*100)+'</b> należy do najbogatszych 2% świata (średnia świata: 2).</div>'+
    '<div class="plain">Z każdych <b>100 $</b> majątku światowych 2% bogaczy <b>'+num(100*d.rw/T.rich_wealth)+' $</b> należy do ludzi z tego kraju.</div>'+
    '<div class="plain">Z każdych <b>100</b> dorosłych w światowych 98% <b>'+num(100*d.pa/T.pa)+'</b> mieszka w tym kraju.</div>';}
